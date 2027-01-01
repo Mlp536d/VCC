@@ -53,7 +53,7 @@ footer a{color:var(--eau2)}
   </div>
   <div class="alerte" id="alerte"></div>
   <svg id="riviere" role="img" aria-label="Schéma du Grand Morin de Meilleray à Pommeuse, avec une jauge par station"></svg>
-  <p class="small mute">Chaque jauge va de l'étiage aux plus hautes crues connues ; les traits rouges marquent les crues de référence publiées par Vigicrues. Couleur de la jauge (indicative) : <span style="color:var(--vert)">vert</span> sous la moitié de la plus basse crue de référence, <span style="color:var(--jaune)">jaune</span> à partir de la moitié, <span style="color:var(--orange)">orange</span> à partir des trois quarts, <span style="color:var(--rouge)">rouge</span> au niveau de cette crue ou au-dessus. Le courant va de gauche à droite.</p>
+  <p class="small mute">Chaque jauge va de l'étiage aux plus hautes crues connues ; les traits rouges marquent les crues de référence publiées par Vigicrues. Couleur de la jauge (indicative) : <span style="color:var(--vert)">vert</span> sous la moitié de la plus basse crue de référence, <span style="color:var(--jaune)">jaune</span> à partir de la moitié, <span style="color:var(--orange)">orange</span> à partir des trois quarts, <span style="color:var(--rouge)">rouge</span> au niveau de cette crue ou au-dessus. Même code couleur pour les chiffres et les courbes. Le courant va de gauche à droite.</p>
  </div>
 </section>
 <section><div class="w"><h2>Où en est la rivière</h2><div class="grille" id="chiffres"></div></div></section>
@@ -112,6 +112,15 @@ const plusBasse = s => s.crues.length ? Math.min(...s.crues.map(c => c[1])) : nu
 /* Couleur d'une jauge : hauteur comparée à la plus basse crue de référence de la station (indicatif). */
 const ETATS = [[1, "ROUGE"], [0.75, "ORANGE"], [0.5, "JAUNE"], [-Infinity, "VERT"]];
 const etatJauge = (h, bas) => bas == null || bas <= 0 ? null : ETATS.find(([r]) => h / bas >= r)[1];
+/* Découpe une courbe en tronçons d'une même couleur (chaque pas prend la couleur de son point le plus haut). */
+const segments = (pts, couleur) => {
+  const out = [];
+  for (let i = 1; i < pts.length; i++) {
+    const c = couleur(Math.max(pts[i - 1][1], pts[i][1])), der = out.at(-1);
+    if (der && der.c === c) der.p.push(pts[i]); else out.push({c, p: [pts[i - 1], pts[i]]});
+  }
+  return out;
+};
 const echelle = s => {
   const v = s.serie.map(p => p[1]).concat(s.dernier ? [s.dernier[1]] : []);
   const lo = Math.min(0, ...v) - 0.1, hauts = s.crues.map(c => c[1]).concat(v);
@@ -145,8 +154,7 @@ function riviere() {
   txt(svg, {x: W*0.78, y: H - 4, fill:"var(--mute)", "font-size":12, "text-anchor":"end"}, "Aubetin");
   /* Épingle de localisation : la pointe touche la rivière à Coulommiers */
   const xc = W * 0.31, yc = y0 + 2, pin = el("g", {transform:`translate(${xc} ${yc})`}, svg);
-  el("path", {d:"M0 0 C-5 -9 -15 -17 -15 -29 A15 15 0 1 1 15 -29 C15 -17 5 -9 0 0 Z", fill:"var(--rouge)", stroke:"#fff", "stroke-width":2}, pin);
-  el("circle", {cx:0, cy:-29, r:6, fill:"#fff"}, pin);
+  el("path", {d:"M0 0 C-5 -9 -15 -17 -15 -29 A15 15 0 1 1 15 -29 C15 -17 5 -9 0 0 Z", fill:"#fff"}, pin);
   txt(svg, {x: xc, y: yc - 52, fill:"var(--ink)", "font-size":16, "font-weight":800, "text-anchor":"middle", "font-family":"Red Hat Display, sans-serif"}, "Coulommiers");
   txt(svg, {x: W - 8, y: y0 + 34, fill:"var(--mute)", "font-size":12, "text-anchor":"end"}, "sens du courant →");
   D.stations.forEach((s, i) => {
@@ -171,12 +179,16 @@ function riviere() {
 function chiffres() {
   $("chiffres").innerHTML = D.stations.map(s => {
     if (!s.dernier) return `<div class="carte"><div class="mute">${esc(s.nom)}</div><div class="n">-</div><div class="small mute">Pas de mesure récente</div></div>`;
-    const h = s.dernier[1], d = s.h24 == null ? null : h - s.h24, bas = plusBasse(s);
-    const cl = d == null ? "" : d > 0.02 ? "up" : d < -0.02 ? "down" : "";
+    const h = s.dernier[1], bas = plusBasse(s), etat = etatJauge(h, bas);
+    const ref = bas == null ? null : s.crues.find(c => c[1] === bas);
+    const lignes = [
+      ref ? (h < bas ? `${fr(bas - h)} m sous la plus basse crue de référence (${esc(annee(ref[0]))} : ${fr(bas)} m)` : `Au niveau ou au-dessus de la crue de ${esc(annee(ref[0]))} (${fr(bas)} m)`) : "Crues de référence indisponibles",
+      s.debit != null ? `Débit ${fr(s.debit, s.debit < 1 ? 2 : 1)} m³/s` : "Débit indisponible",
+      `Relevé de ${paris(s.dernier[0], {hour:"2-digit", minute:"2-digit"})}` + (s.ancienne ? " (ancien : la station publie avec du retard)" : ""),
+    ];
     return `<div class="carte"><div class="mute">${esc(s.nom)} <span class="small">(${esc(s.role)})</span></div>
-     <div class="n">${fr(h)} m</div>
-     <div class="${cl}" style="font-weight:600">${d == null ? "évolution inconnue" : (d >= 0 ? "+" : "") + fr(d) + " m en 24 h"}</div>
-     <div class="small mute">${bas != null ? fr(bas - h) + " m sous la plus basse crue de référence" : ""}${s.debit != null ? " · débit " + fr(s.debit, s.debit < 1 ? 2 : 1) + " m³/s" : ""} · mesure de ${paris(s.dernier[0], {hour:"2-digit", minute:"2-digit"})}${s.ancienne ? " (ancienne : la station publie avec du retard)" : ""}</div></div>`;
+     <div class="n" style="color:${etat ? COUL[etat] : "var(--ink)"}">${fr(h)} m</div>
+     <div class="small mute" style="margin-top:6px">${lignes.join("<br>")}</div></div>`;
   }).join("");
 }
 
@@ -197,7 +209,8 @@ function courbe(svg, s, prev) {
     el("path", {d: "M" + pp.map(p => tx(p[0]) + " " + ty(p[3])).join("L") + "L" + pp.slice().reverse().map(p => tx(p[0]) + " " + ty(p[1])).join("L") + "Z", fill:"var(--jaune)", opacity:.18}, svg);
     el("path", {d: "M" + pp.map(p => tx(p[0]) + " " + ty(p[2])).join("L"), fill:"none", stroke:"var(--jaune)", "stroke-width":2, "stroke-dasharray":"5 4"}, svg);
   }
-  el("path", {d: "M" + pts.map(p => tx(p[0]).toFixed(1) + " " + ty(p[1]).toFixed(1)).join("L"), fill:"none", stroke:"var(--eau2)", "stroke-width":2.5, "stroke-linejoin":"round"}, svg);
+  const bas = plusBasse(s), couleur = v => { const e = etatJauge(v, bas); return e ? COUL[e] : "var(--eau2)"; };
+  for (const sg of segments(pts, couleur)) el("path", {d: "M" + sg.p.map(p => tx(p[0]).toFixed(1) + " " + ty(p[1]).toFixed(1)).join("L"), fill:"none", stroke: sg.c, "stroke-width":2.5, "stroke-linejoin":"round", "stroke-linecap":"round"}, svg);
   const pt = el("circle", {r: 4, fill:"#fff", opacity: 0}, svg);
   svg.onpointermove = ev => {
     const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
@@ -217,11 +230,10 @@ function pluie() {
   if (!P.length) { txt(svg, {x: W/2, y: H/2, fill:"var(--mute)", "text-anchor":"middle"}, "Météo indisponible"); return; }
   const bw = (W - m.l - m.r) / P.length, mx = Math.max(20, ...P.map(p => p[1])) * 1.1;
   const defs = el("defs", {}, svg), pat = el("pattern", {id:"hach", width:6, height:6, patternUnits:"userSpaceOnUse", patternTransform:"rotate(45)"}, defs);
-  el("rect", {width:6, height:6, fill:"#121d45"}, pat); el("line", {x1:0, y1:0, x2:0, y2:6, stroke:"var(--eau2)", "stroke-width":3}, pat);
-  const auj = paris(new Date().toISOString(), {year:"numeric", month:"2-digit", day:"2-digit"}).split("/").reverse().join("-");
+  el("rect", {width:6, height:6, fill:"#121d45"}, pat); el("line", {x1:0, y1:0, x2:0, y2:6, stroke:"var(--eau)", "stroke-width":3}, pat);
   P.forEach(([j, mm, futur], i) => {
     const h = mm / mx * (H - m.t - m.b), x = m.l + i * bw + 3, y = H - m.b - h;
-    const r = el("rect", {x, y, width: Math.max(2, bw - 6), height: Math.max(h, 1), rx: 3, fill: futur ? "url(#hach)" : j === auj ? "var(--jaune)" : "var(--eau)"}, svg);
+    const r = el("rect", {x, y, width: Math.max(2, bw - 6), height: Math.max(h, 1), rx: 3, fill: futur ? "url(#hach)" : "var(--eau)"}, svg);
     r.onpointermove = ev => montrer(ev, `${new Date(j + "T12:00").toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long"})} : ${fr(mm, 1)} mm${futur ? " (prévision)" : ""}`);
     r.onpointerleave = cacher;
     if (mm >= 1) txt(svg, {x: x + (bw - 6) / 2, y: y - 4, fill:"var(--ink)", "font-size":11, "text-anchor":"middle"}, fr(mm, 1));
