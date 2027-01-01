@@ -19,7 +19,7 @@ Phase 1 (cadrage) validée le 01/01/2027. Dépôt public créé et sécurisé (s
 | Phase | Contenu | Statut |
 |-------|---------|--------|
 | 1. Cadrage | Sources, canal, périmètre, sécurité, architecture | Terminé (validé) |
-| 2. Conception | Code du tronçon Vigicrues, calibrage des seuils sur les crues 2024, format final des messages | À faire |
+| 2. Conception | Niveaux (choix B : vigilance + avis de montée), anti-rafale, formats des messages ([design](docs/superpowers/specs/2027-01-01-vcc-conception-design.md)) | Rédigé, à approuver |
 | 3. Construction | Collecte Hub'Eau + Vigicrues, moteur de niveaux, envoi CallMeBot, état, battement de coeur, tests | À faire |
 | 4. Mise en service | Secrets, workflow, déclencheur cron-job.org, healthchecks.io, test d'envoi réel ([mise-en-service.md](docs/mise-en-service.md)) | À faire |
 | 5. Rodage | 2 semaines en parallèle de Vigicrues, ajustement des seuils | À faire |
@@ -31,3 +31,4 @@ Phase 1 (cadrage) validée le 01/01/2027. Dépôt public créé et sécurisé (s
 - 01/01/2027 : sources Hub'Eau + Vigicrues (ADR 0001).
 - 01/01/2027 : envoi sur le WhatsApp perso via CallMeBot, transfert manuel au groupe ; ntfy reporté en V2 (ADR 0002).
 - 01/01/2027 : GitHub Actions + déclencheur externe cron-job.org, dépôt public (ADR 0003).
+- 01/01/2027 : déclenchement B = vigilance Vigicrues + avis de montée à Meilleray ; prévision de pic Vigicrues ajoutée aux messages.

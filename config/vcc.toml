@@ -11,11 +11,18 @@ troncon_libelle = "Grand Morin aval"
 troncon_code = "A_DETERMINER"   # point ouvert n°1 du cadrage
 
 [seuils]
-# À calibrer sur l'historique (crues de février et octobre 2024) avant mise en service.
-pre_alerte_montee_amont_cm_h = "A_CALIBRER"
-fin_alerte_hysteresis_cm = "A_CALIBRER"
+# Valeurs de départ (conception du 01/01/2027), à ajuster pendant le rodage.
+montee_declenche_cm_h = 5        # montée moyenne à Meilleray sur la fenêtre de déclenchement
+montee_fenetre_declenche_h = 2
+montee_mesures_min = 8
+montee_eteint_cm_h = 1           # montée moyenne sous laquelle l'avis s'éteint
+montee_fenetre_eteint_h = 3
+fin_alerte_vert_depuis_h = 6
 donnee_trop_ancienne_min = 90
+saut_capteur_max_cm = 50         # saut en 15 min au-delà duquel une mesure est ignorée
 
 [envoi]
 intervalle_rappel_h = 3
+silence_nuit = "23:00-07:00"     # pas de rappel la nuit, sauf au rouge
+ecart_min_messages_min = 15
 fuseau = "Europe/Paris"
