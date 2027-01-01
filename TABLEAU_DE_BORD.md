@@ -6,14 +6,13 @@ Dernière mise à jour : 01/01/2027
 
 - [ ] Activer CallMeBot sur ton WhatsApp et ranger la clé dans KeePassXC ([mise-en-service.md](docs/mise-en-service.md), étape 1). Ne pas la coller dans le chat.
 - [ ] Vérifier la 2FA de ton compte GitHub (passkey ou TOTP, pas de SMS).
-- [ ] Vérifier Settings > Actions > General : workflows en lecture seule par défaut et approbation requise pour les contributeurs externes (seul réglage de sécurité non confirmé).
 - [ ] Ajouter les secrets dans l'environnement `production` avec ces noms exacts : `VCC_CALLMEBOT_PHONE`, `VCC_CALLMEBOT_APIKEY` (et plus tard `VCC_HEALTHCHECK_URL`).
 - [ ] Créer les comptes gratuits healthchecks.io et cron-job.org (avec 2FA).
 - [ ] Décider des messages éphémères (24 h) dans le groupe WhatsApp.
 
 ## Où on en est
 
-Phase 1 (cadrage) validée le 01/01/2027. Dépôt public créé et sécurisé (secret scanning, push protection, Dependabot, ruleset sur `main`, environnement `production`). Prochaine étape : phase 2, conception (code du tronçon Vigicrues, calibrage des seuils sur les crues 2024, format final des messages).
+Phase 1 (cadrage) validée le 01/01/2027. Dépôt public créé et sécurisé (secret scanning, push protection, Dependabot, ruleset sur `main`, environnement `production`, workflows en lecture seule, approbation des forks). Prochaine étape : phase 2, conception (code du tronçon Vigicrues, calibrage des seuils sur les crues 2024, format final des messages).
 
 ## Phases et plans
 

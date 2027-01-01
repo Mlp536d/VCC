@@ -33,7 +33,7 @@ GitHub masque automatiquement la valeur exacte d'un secret dans les journaux, ma
 
 - [x] Environnement `production` créé, limité à la branche `main` (01/01/2027)
 - [ ] Secrets de l'environnement `production` : `VCC_CALLMEBOT_PHONE`, `VCC_CALLMEBOT_APIKEY`, `VCC_HEALTHCHECK_URL` (noms exacts attendus par le code) ; le job d'envoi déclare `environment: production`
-- [ ] Settings > Actions > General : « Workflow permissions » = lecture seule par défaut ; approbation requise pour les workflows venant de forks (« Require approval for all external contributors »)
+- [x] Settings > Actions > General : `GITHUB_TOKEN` en lecture seule par défaut, Actions ne peut ni créer ni approuver de PR, approbation requise pour tout contributeur externe (01/01/2027)
 - [x] Ruleset « Protection main » actif : suppression bloquée, force push bloqué, historique linéaire (vérifié par l'API le 01/01/2027)
 - [x] Secret scanning et push protection activés (vérifié par l'API le 01/01/2027)
 - [x] Dependabot : mises à jour de sécurité activées (vérifié par l'API), mises à jour de versions par `.github/dependabot.yml`
