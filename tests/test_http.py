@@ -47,3 +47,9 @@ def test_niveaux_ordonnes():
     assert Niveau.MONTEE > Niveau.VERT
     assert Niveau.ROUGE > Niveau.ORANGE > Niveau.JAUNE > Niveau.MONTEE
     assert Couleur.ROUGE > Couleur.VERT
+
+
+def test_accepte_206_reponse_paginee_hubeau():
+    client, appels = _client([httpx.Response(206, json={"data": []})])
+    assert get_json(client, "https://exemple.fr/api", sleep=lambda s: None) == {"data": []}
+    assert len(appels) == 1

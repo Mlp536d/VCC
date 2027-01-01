@@ -38,7 +38,7 @@ def get_json(
     for essai in range(ESSAIS):
         try:
             r = client.get(url, params=params)
-            if r.status_code == 200:
+            if r.status_code in (200, 206):
                 return r.json()
         except (httpx.HTTPError, ValueError):
             pass
