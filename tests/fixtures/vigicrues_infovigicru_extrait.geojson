@@ -1,0 +1,6 @@
+{"type":"FeatureCollection","name":"InfoVigiCru","bbox":[-4.1486,41.9803,9.5499,50.8871],"RefInfoVigiCru":"01012027_16","DtHrInfoVigiCru":"2027-01-01T14:55:19+00:00",
+"features":[
+{"type":"Feature","properties":{"gid":0,"CdEntCru":"CO3","TypEntCru":"8","LbEntCru":"Tavignano aval","AcroEntCru":"CO3","NivInfViCr":3},"geometry":null},
+{"type":"Feature","properties":{"gid":227,"CdEntCru":"IF16","TypEntCru":"8","LbEntCru":"Grand Morin","AcroEntCru":"IF16","CdDiEnt_1":"EU31","DhCEntCru":"2025/10/21 15:00:00.000","DhMEntCru":"2025/10/21 15:00:00.000","StEntCru":"Validé","CdTCC":"TCC7","CdEntSup_1":"7","TypEnSup_1":"5","CdInt":"1515","NivInfViCr":1},"geometry":null},
+{"type":"Feature","properties":{"gid":300,"CdEntCru":"LC134","TypEntCru":"8","LbEntCru":"Arroux","AcroEntCru":"LC134","NivInfViCr":2},"geometry":null}
+]}

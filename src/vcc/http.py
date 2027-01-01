@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import logging
+import re
 import time
 from typing import Callable
 
@@ -13,6 +15,7 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 ESSAIS = 3
 ATTENTES_S = (2, 4)
+_COMMENTAIRE = re.compile(r"^\s*<!--.*?-->\s*", re.S)
 
 
 class SourceIndisponible(Exception):
@@ -39,7 +42,7 @@ def get_json(
         try:
             r = client.get(url, params=params)
             if r.status_code in (200, 206):
-                return r.json()
+                return json.loads(_COMMENTAIRE.sub("", r.text, count=1))
         except (httpx.HTTPError, ValueError):
             pass
         if essai < ESSAIS - 1:
