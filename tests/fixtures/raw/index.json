@@ -1,0 +1,34 @@
+{
+  "capture_utc": "2027-01-01T10:27:20.429567+00:00",
+  "fichiers": {
+    "hubeau_meilleray.json": {
+      "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=F652000101&grandeur_hydro=H&size=300&sort=desc",
+      "erreur": "RemoteProtocolError"
+    },
+    "hubeau_pommeuse.json": {
+      "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=F655000101&grandeur_hydro=H&size=300&sort=desc",
+      "statut": 206,
+      "octets": 152785
+    },
+    "vigicrues_infovigicru.json": {
+      "url": "https://www.vigicrues.gouv.fr/services/1/InfoVigiCru.jsonld/",
+      "erreur": "ConnectTimeout"
+    },
+    "vigicrues_troncons_territoire7.json": {
+      "url": "https://www.vigicrues.gouv.fr/services/v1.1/TronEntVigiCru.json/?CdEntVigiCru=7&TypEntVigiCru=7",
+      "erreur": "ConnectTimeout"
+    },
+    "vigicrues_station_pommeuse.json": {
+      "url": "https://www.vigicrues.gouv.fr/services/station.json/?CdStationHydro=F655000101",
+      "erreur": "ConnectTimeout"
+    },
+    "vigicrues_previsions_pommeuse.json": {
+      "url": "https://www.vigicrues.gouv.fr/services/previsions.json/?CdStationHydro=F655000101&GrdSerie=H",
+      "erreur": "ConnectTimeout"
+    },
+    "vigicrues_observations_meilleray.json": {
+      "url": "https://www.vigicrues.gouv.fr/services/observations.json/?CdStationHydro=F652000101&GrdSerie=H",
+      "erreur": "ConnectTimeout"
+    }
+  }
+}
