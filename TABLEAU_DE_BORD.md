@@ -19,8 +19,8 @@ Phase 1 (cadrage) validée le 01/01/2027. Dépôt public créé et sécurisé (s
 | Phase | Contenu | Statut |
 |-------|---------|--------|
 | 1. Cadrage | Sources, canal, périmètre, sécurité, architecture | Terminé (validé) |
-| 2. Conception | Niveaux (choix B : vigilance + avis de montée), anti-rafale, formats des messages ([design](docs/superpowers/specs/2027-01-01-vcc-conception-design.md)) | Rédigé, à approuver |
-| 3. Construction | Collecte Hub'Eau + Vigicrues, moteur de niveaux, envoi CallMeBot, état, battement de coeur, tests | À faire |
+| 2. Conception | Niveaux (choix B : vigilance + avis de montée), anti-rafale, formats des messages ([design](docs/superpowers/specs/2027-01-01-vcc-conception-design.md)) | Approuvé (01/01/2027) |
+| 3. Construction | 8 tâches ([plan](docs/superpowers/plans/2027-01-01-vcc-construction.md)) : socle + capture des API, HTTP, sources et analyse, état, décision, messages, envoi, workflow | Plan rédigé, à valider |
 | 4. Mise en service | Secrets, workflow, déclencheur cron-job.org, healthchecks.io, test d'envoi réel ([mise-en-service.md](docs/mise-en-service.md)) | À faire |
 | 5. Rodage | 2 semaines en parallèle de Vigicrues, ajustement des seuils | À faire |
 | V2 (option) | Secours ntfy, publication directe dans le groupe (numéro dédié), Météo-France, Aubetin | Idées |
