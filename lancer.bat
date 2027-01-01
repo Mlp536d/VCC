@@ -24,6 +24,12 @@ if not exist ".venv\Scripts\python.exe" (
   ".venv\Scripts\python.exe" -m pip install -q -e . || goto erreur
 )
 
+rem Complete l installation si une dependance manque (mise a jour du projet)
+".venv\Scripts\python.exe" -c "import httpx, tzdata" >nul 2>&1 || (
+  echo Mise a jour des dependances...
+  ".venv\Scripts\python.exe" -m pip install -q -e . || goto erreur
+)
+
 echo Demarrage du tableau de bord sur http://127.0.0.1:8000/ ...
 ".venv\Scripts\python.exe" -m vcc.tableau
 pause

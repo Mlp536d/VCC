@@ -39,7 +39,7 @@ jobs:
       - name: Installer (une seule fois, pas de téléchargement à chaque passage)
         run: |
           test -x "$HOME/vcc-venv/bin/python" || { python3 -m venv "$HOME/vcc-venv" && "$HOME/vcc-venv/bin/pip" install -q --upgrade pip; }
-          "$HOME/vcc-venv/bin/python" -c "import httpx" 2>/dev/null || "$HOME/vcc-venv/bin/pip" install -q "httpx>=0.28,<0.29"
+          "$HOME/vcc-venv/bin/python" -c "import httpx, tzdata" 2>/dev/null || "$HOME/vcc-venv/bin/pip" install -q "httpx>=0.28,<0.29" "tzdata>=2024.1"
 
       - name: Veille
         env:

@@ -135,3 +135,14 @@ def test_page_tableau_presente_et_sans_tiret_long():
     page = (STATIC / "index.html").read_text(encoding="utf-8")
     assert "/api/donnees" in page
     assert "\u2013" not in page and "\u2014" not in page
+
+
+def test_fuseaux_horaires_sans_base_systeme(tmp_path):
+    """Windows n'a pas de base IANA : Europe/Paris doit venir du paquet tzdata."""
+    import os
+    import subprocess
+    import sys
+    env = dict(os.environ, PYTHONTZPATH=str(tmp_path))  # dossier vide : aucune base système
+    r = subprocess.run([sys.executable, "-c", "import vcc.sources.meteo, vcc.decision, vcc.messages"],
+                       env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-300:]

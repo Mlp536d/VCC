@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "VigieCrueCoulommiers - alerte de crue du Grand Morin à Coulommiers"
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["httpx>=0.28,<0.29"]
+dependencies = ["httpx>=0.28,<0.29", "tzdata>=2024.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=9.0.3,<10", "pip-audit>=2.7,<3"]
