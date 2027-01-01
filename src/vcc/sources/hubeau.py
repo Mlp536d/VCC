@@ -30,6 +30,19 @@ def parse_hubeau(data: dict) -> list[Mesure]:
     return sorted(mesures, key=lambda m: m.date_utc)
 
 
+def lire_serie(client: httpx.Client, code_station: str, grandeur: str, maintenant: datetime, jours: int = 7) -> list[Mesure]:
+    """Série brute (pas de 5 à 10 min) sur plusieurs jours ; H en m, Q en m3/s."""
+    params = {
+        "code_entite": code_station,
+        "grandeur_hydro": grandeur,
+        "date_debut_obs": (maintenant - timedelta(days=jours)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "size": 5000,
+        "sort": "desc",
+        "fields": "code_station,date_obs,resultat_obs",
+    }
+    return parse_hubeau(get_json(client, URL, params))
+
+
 def lire_hauteurs(client: httpx.Client, code_station: str, maintenant: datetime | None = None) -> list[Mesure]:
     maintenant = maintenant or datetime.now(timezone.utc)
     params = {

@@ -67,6 +67,65 @@ def parse_prevision(data, maintenant: datetime) -> Prevision | None:
     return Prevision(h, date, fin_horizon=date == points[-1][0])
 
 
+URL_STATION = "https://www.vigicrues.gouv.fr/services/station.json/"
+
+
+def _nombre(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def parse_bulletin(data) -> datetime | None:
+    """Date du bulletin de vigilance (DtHrInfoVigiCru), ou None."""
+    try:
+        d = datetime.fromisoformat(str(data["DtHrInfoVigiCru"]))
+        return d.astimezone(timezone.utc) if d.tzinfo else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def parse_crues(data) -> list[list]:
+    """Crues de référence d'une station : [[libellé, hauteur m, débit m3/s], ...]."""
+    try:
+        crues = data["VigilanceCrues"]["CruesHistoriques"]
+    except (KeyError, TypeError):
+        return []
+    sortie = []
+    for c in crues if isinstance(crues, list) else []:
+        if isinstance(c, dict) and isinstance(c.get("LbUsuel"), str) and _nombre(c.get("ValHauteur")):
+            q = c.get("ValDebit")
+            sortie.append([c["LbUsuel"][:60], float(c["ValHauteur"]), q if _nombre(q) else None])
+    return sortie
+
+
+def parse_serie_previsions(data, maintenant: datetime) -> list[list]:
+    """Points de prévision à venir : [[date ISO UTC, basse, centrale, haute], ...] en m."""
+    prevs = data.get("Simul", {}).get("Prevs") if isinstance(data, dict) and isinstance(data.get("Simul"), dict) else None
+    sortie = []
+    for p in prevs if isinstance(prevs, list) else []:
+        try:
+            d = datetime.fromisoformat(str(p["DtPrev"]))
+            vals = [p["ResMinPrev"], p["ResMoyPrev"], p["ResMaxPrev"]]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if d.tzinfo and d >= maintenant and all(_nombre(v) and HAUTEUR_MIN_M <= v <= HAUTEUR_MAX_M for v in vals):
+            sortie.append([d.astimezone(timezone.utc).isoformat()] + [float(v) for v in vals])
+    return sortie
+
+
+def lire_vigilance_detail(client: httpx.Client, cfg: Config) -> tuple[Couleur | None, datetime | None]:
+    data = get_json(client, URL_VIGILANCE)
+    return parse_couleur(data, cfg.vigicrues.troncon_code), parse_bulletin(data)
+
+
+def lire_crues(client: httpx.Client, code_station: str) -> list[list]:
+    return parse_crues(get_json(client, URL_STATION, {"CdStationHydro": code_station}))
+
+
+def lire_serie_previsions(client: httpx.Client, cfg: Config, maintenant: datetime) -> list[list]:
+    params = {"CdStationHydro": cfg.stations.reference, "FormatDate": "iso"}
+    return parse_serie_previsions(get_json(client, URL_PREVISIONS, params), maintenant)
+
+
 def lire_vigilance(client: httpx.Client, cfg: Config) -> Couleur | None:
     return parse_couleur(get_json(client, URL_VIGILANCE), cfg.vigicrues.troncon_code)
 

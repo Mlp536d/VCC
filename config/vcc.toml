@@ -26,3 +26,11 @@ intervalle_rappel_h = 3
 silence_nuit = "23:00-07:00"     # pas de rappel la nuit, sauf au rouge
 ecart_min_messages_min = 15
 fuseau = "Europe/Paris"
+
+[tableau]
+# Tableau de bord local (python -m vcc.tableau)
+aubetin = "F657000201"           # Aubetin à Pommeuse
+latitude = 48.8125               # Coulommiers, pour la météo (Open-Meteo)
+longitude = 3.0844
+port = 8000
+rafraichir_min = 10

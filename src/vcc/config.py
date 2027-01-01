@@ -41,11 +41,21 @@ class Envoi:
 
 
 @dataclass(frozen=True)
+class Tableau:
+    aubetin: str
+    latitude: float
+    longitude: float
+    port: int
+    rafraichir_min: int
+
+
+@dataclass(frozen=True)
 class Config:
     stations: Stations
     vigicrues: Vigicrues
     seuils: Seuils
     envoi: Envoi
+    tableau: Tableau
 
 
 def _section(data: dict, nom: str, classe: type):
@@ -67,4 +77,5 @@ def load_config(path: Path) -> Config:
         vigicrues=_section(data, "vigicrues", Vigicrues),
         seuils=_section(data, "seuils", Seuils),
         envoi=_section(data, "envoi", Envoi),
+        tableau=_section(data, "tableau", Tableau),
     )

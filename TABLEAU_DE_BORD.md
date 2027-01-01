@@ -24,7 +24,7 @@ Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, �
 | 3. Construction | 8 tâches ([plan](docs/superpowers/plans/2027-01-01-vcc-construction.md)) : socle + capture des API, HTTP, sources et analyse, état, décision, messages, envoi, workflow | Terminé (branche `vcc-construction`) |
 | 4. Mise en service | VPS en France + runner, secrets, cron-job.org, healthchecks.io, test d'envoi réel ([mise-en-service.md](docs/mise-en-service.md)) | En attente du VPS |
 | 5. Rodage | 2 semaines en parallèle de Vigicrues, ajustement des seuils | À faire |
-| 6. Tableau de bord | Page GitHub Pages : niveaux en direct (Hub'Eau), météo passée et prévue, humidité des sols (Open-Meteo), vigilance et prévisions Vigicrues (via le serveur), indice de risque indicatif | Validé, à concevoir |
+| 6. Tableau de bord | Version locale Windows faite (`lancer.bat`, `python -m vcc.tableau`, `C:\Dev\VCC`) : niveaux, vigilance et prévisions Vigicrues, pluie, humidité des sols, indice indicatif. Reste : version en ligne GitHub Pages alimentée par le serveur en France | En cours |
 | V2 (option) | Secours ntfy, publication directe dans le groupe (numéro dédié), Météo-France, Aubetin | Idées |
 
 ## Améliorations notées (relecture du 01/01/2027, non bloquantes)
@@ -43,5 +43,5 @@ Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, �
 - 01/01/2027 : envoi sur le WhatsApp perso via CallMeBot, transfert manuel au groupe ; ntfy reporté en V2 (ADR 0002).
 - 01/01/2027 : GitHub Actions + déclencheur externe cron-job.org, dépôt public (ADR 0003).
 - 01/01/2027 : Vigicrues injoignable depuis GitHub ; exécution sur un serveur en France (ADR 0006) ; tronçon IF16 et adresses Vigicrues vérifiées (ADR 0005).
-- 01/01/2027 : page de tableau de bord GitHub Pages validée.
+- 01/01/2027 : page de tableau de bord GitHub Pages validée ; version locale Windows livrée dans C:\Dev\VCC.
 - 01/01/2027 : déclenchement B = vigilance Vigicrues + avis de montée à Meilleray ; prévision de pic Vigicrues ajoutée aux messages.

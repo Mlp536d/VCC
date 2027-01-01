@@ -21,6 +21,16 @@ Statut : code prêt, relu et testé (144 tests) ; en attente du serveur en Franc
 
 Secrets GitHub Actions attendus (jamais dans le code) : voir [.env.example](.env.example) et [docs/securite.md](docs/securite.md).
 
+## Tableau de bord local (Windows)
+
+Une page qui montre en direct le niveau du Grand Morin à Meilleray, Pommeuse et sur l'Aubetin, la vigilance Vigicrues, la pluie et l'humidité des sols. Elle tourne sur votre PC, qui doit être en France : Vigicrues ne répond pas ailleurs.
+
+1. Python 3.12 ou plus installé (sinon : `winget install Python.Python.3.12`).
+2. Double-cliquer sur `lancer.bat` : la première fois, il installe ce qu'il faut (1 à 2 minutes), puis ouvre la page `http://127.0.0.1:8000/` dans le navigateur.
+3. Laisser la fenêtre noire ouverte : les données sont relues toutes les 10 minutes. La fermer arrête le tableau de bord.
+
+Le serveur n'écoute que sur votre PC (127.0.0.1) : personne d'autre sur le réseau n'y a accès.
+
 ## Développement
 
 ```
