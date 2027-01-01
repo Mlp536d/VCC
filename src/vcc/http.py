@@ -1,0 +1,47 @@
+"""Client HTTP commun : HTTPS seulement, timeout 10 s, 3 essais."""
+
+from __future__ import annotations
+
+import logging
+import time
+from typing import Callable
+
+import httpx
+
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+
+ESSAIS = 3
+ATTENTES_S = (2, 4)
+
+
+class SourceIndisponible(Exception):
+    """Une source n'a pas répondu correctement après tous les essais."""
+
+
+def nouveau_client() -> httpx.Client:
+    return httpx.Client(timeout=10, headers={"User-Agent": "VCC (github.com/Mlp536d/VCC)"})
+
+
+def exiger_https(url: str) -> None:
+    if not url.startswith("https://"):
+        raise ValueError("seules les adresses https:// sont autorisées")
+
+
+def get_json(
+    client: httpx.Client,
+    url: str,
+    params: dict | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict | list:
+    exiger_https(url)
+    for essai in range(ESSAIS):
+        try:
+            r = client.get(url, params=params)
+            if r.status_code == 200:
+                return r.json()
+        except (httpx.HTTPError, ValueError):
+            pass
+        if essai < ESSAIS - 1:
+            sleep(ATTENTES_S[essai])
+    raise SourceIndisponible(httpx.URL(url).host)
