@@ -1,9 +1,10 @@
 {
-  "capture_utc": "2027-01-01T10:27:20.429567+00:00",
+  "capture_utc": "2027-01-01T10:30:32.018561+00:00",
   "fichiers": {
     "hubeau_meilleray.json": {
       "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=F652000101&grandeur_hydro=H&size=300&sort=desc",
-      "erreur": "RemoteProtocolError"
+      "statut": 206,
+      "octets": 152810
     },
     "hubeau_pommeuse.json": {
       "url": "https://hubeau.eaufrance.fr/api/v2/hydrometrie/observations_tr?code_entite=F655000101&grandeur_hydro=H&size=300&sort=desc",
