@@ -6,6 +6,7 @@ import argparse
 import logging
 import os
 import sys
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from vcc.sources.hubeau import lire_hauteurs
 from vcc.sources.vigicrues import lire_prevision, lire_vigilance
 
 log = logging.getLogger("vcc")
+ECHECS_MAX = 3
 
 
 def _essayer(fonction, defaut, nom: str):
@@ -66,17 +68,18 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None, main
         couleur_eff = couleur if couleur is not None else etat.derniere_couleur
         prevision = None
         if couleur_eff is not None and couleur_eff >= Couleur.JAUNE:
-            prevision = _essayer(lambda: lire_prevision(client, cfg), None, "Vigicrues prévisions")
+            prevision = _essayer(lambda: lire_prevision(client, cfg, maintenant), None, "Vigicrues prévisions")
 
         montee = montee_active(meilleray, etat.montee_active, maintenant, cfg)
         donnees_ok = bool(meilleray or pommeuse or couleur is not None)
         decision, nouvel_etat = decider(etat, couleur, montee, donnees_ok, maintenant, cfg)
         log.info("niveau %s, message %s", decision.niveau.name, decision.type.name if decision.type else "aucun")
 
+        alerte_sources = not donnees_ok or decision.vigicrues_indisponible
         if decision.type is None:
             if not args.dry_run:
                 sauver(nouvel_etat, Path(args.etat))
-                ping(client, hc, echec=not donnees_ok)
+                ping(client, hc, echec=alerte_sources)
             return 0
 
         texte = composer(decision, Contexte(pommeuse, meilleray, prevision, maintenant), cfg)
@@ -89,8 +92,14 @@ def main(argv: list[str] | None = None, client: httpx.Client | None = None, main
             return 1
         ok = envoyer_whatsapp(client, telephone, cle, texte)
         if ok:
-            sauver(nouvel_etat, Path(args.etat))
-        ping(client, hc, echec=not ok or not donnees_ok)
+            sauver(replace(nouvel_etat, echecs_envoi=0), Path(args.etat))
+        elif etat.echecs_envoi + 1 >= ECHECS_MAX:
+            # Plafond : au-delà, on considère le message parti pour éviter une rafale ; healthchecks signale l'échec.
+            log.error("envoi WhatsApp en échec %s fois de suite : état avancé sans confirmation", ECHECS_MAX)
+            sauver(replace(nouvel_etat, echecs_envoi=0), Path(args.etat))
+        else:
+            sauver(replace(etat, echecs_envoi=etat.echecs_envoi + 1), Path(args.etat))
+        ping(client, hc, echec=not ok or alerte_sources)
         return 0 if ok else 1
 
 

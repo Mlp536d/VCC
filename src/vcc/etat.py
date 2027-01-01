@@ -12,7 +12,7 @@ from vcc.modeles import Couleur, Niveau
 
 log = logging.getLogger(__name__)
 
-_DATES = ("dernier_envoi_utc", "vert_depuis_utc", "derniere_vigicrues_ok_utc", "derniere_donnee_ok_utc")
+_DATES = ("dernier_envoi_utc", "vert_depuis_utc", "derniere_vigicrues_ok_utc", "derniere_donnee_ok_utc", "vigicrues_ko_depuis_utc")
 
 
 @dataclass
@@ -25,6 +25,9 @@ class Etat:
     derniere_vigicrues_ok_utc: datetime | None = None
     derniere_donnee_ok_utc: datetime | None = None
     indispo_signalee: bool = False
+    vigicrues_ko_depuis_utc: datetime | None = None
+    vigicrues_indispo_signalee: bool = False
+    echecs_envoi: int = 0
 
 
 def _vers_json(etat: Etat) -> dict:

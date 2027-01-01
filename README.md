@@ -17,7 +17,7 @@ Sources de données : Hub'Eau / Vigicrues (licence ouverte Etalab). Voir aussi l
 
 ## Installation
 
-Statut : code prêt et testé (121 tests) ; en attente du serveur en France pour la mise en service. Voir [docs/cadrage.md](docs/cadrage.md), [docs/mise-en-service.md](docs/mise-en-service.md) et [TABLEAU_DE_BORD.md](TABLEAU_DE_BORD.md).
+Statut : code prêt, relu et testé (144 tests) ; en attente du serveur en France pour la mise en service. Voir [docs/cadrage.md](docs/cadrage.md), [docs/mise-en-service.md](docs/mise-en-service.md) et [TABLEAU_DE_BORD.md](TABLEAU_DE_BORD.md).
 
 Secrets GitHub Actions attendus (jamais dans le code) : voir [.env.example](.env.example) et [docs/securite.md](docs/securite.md).
 

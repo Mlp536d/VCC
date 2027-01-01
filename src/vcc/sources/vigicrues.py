@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -28,12 +28,26 @@ def parse_couleur(data, troncon_code: str) -> Couleur | None:
     return None
 
 
-def parse_prevision(data) -> Prevision | None:
-    """Pic de la tendance centrale (ResMoyPrev, en m) et son heure, ou None."""
-    prevs = data.get("Simul", {}).get("Prevs") if isinstance(data, dict) else None
+HAUTEUR_MIN_M, HAUTEUR_MAX_M = -1.0, 10.0
+PREVISION_PERIMEE = timedelta(hours=24)
+
+
+def parse_prevision(data, maintenant: datetime) -> Prevision | None:
+    """Pic à venir de la tendance centrale (ResMoyPrev, en m), ou None.
+
+    Ignore les points passés, les valeurs hors plage et une simulation de plus de 24 h.
+    """
+    simul = data.get("Simul", {}) if isinstance(data, dict) else {}
+    prevs = simul.get("Prevs") if isinstance(simul, dict) else None
     if not isinstance(prevs, list):
         return None
-    meilleure = None
+    try:
+        prod = datetime.fromisoformat(str(simul.get("DtProdSimul")))
+        if prod.tzinfo and maintenant - prod > PREVISION_PERIMEE:
+            return None
+    except ValueError:
+        pass
+    points = []
     for p in prevs:
         try:
             h = p["ResMoyPrev"]
@@ -44,15 +58,19 @@ def parse_prevision(data) -> Prevision | None:
                 continue
         except (KeyError, ValueError, TypeError):
             continue
-        if meilleure is None or h > meilleure.hauteur_m:
-            meilleure = Prevision(float(h), d.astimezone(timezone.utc))
-    return meilleure
+        if d >= maintenant and HAUTEUR_MIN_M <= h <= HAUTEUR_MAX_M:
+            points.append((d.astimezone(timezone.utc), float(h)))
+    if not points:
+        return None
+    points.sort()
+    date, h = max(points, key=lambda x: x[1])
+    return Prevision(h, date, fin_horizon=date == points[-1][0])
 
 
 def lire_vigilance(client: httpx.Client, cfg: Config) -> Couleur | None:
     return parse_couleur(get_json(client, URL_VIGILANCE), cfg.vigicrues.troncon_code)
 
 
-def lire_prevision(client: httpx.Client, cfg: Config) -> Prevision | None:
+def lire_prevision(client: httpx.Client, cfg: Config, maintenant: datetime) -> Prevision | None:
     params = {"CdStationHydro": cfg.stations.reference, "FormatDate": "iso"}
-    return parse_prevision(get_json(client, URL_PREVISIONS, params))
+    return parse_prevision(get_json(client, URL_PREVISIONS, params), maintenant)

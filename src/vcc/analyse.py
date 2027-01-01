@@ -19,16 +19,36 @@ def mesures_valides(mesures: list[Mesure], maintenant: datetime, cfg: Config) ->
     gardees = [serie[0]]
     for m in serie[1:]:
         ref = gardees[-1]
-        if m.date_utc - ref.date_utc <= QUINZE_MIN and abs(m.hauteur_m - ref.hauteur_m) > saut_max_m:
+        permis = saut_max_m * max(m.date_utc - ref.date_utc, QUINZE_MIN) / QUINZE_MIN
+        if abs(m.hauteur_m - ref.hauteur_m) > permis:
             continue
         gardees.append(m)
     return gardees
 
 
-def tendance_cm_h(mesures: list[Mesure], fenetre_h: float, mesures_min: int, maintenant: datetime) -> float | None:
-    """Pente par moindres carrés (cm/h) sur la fenêtre, ou None si trop peu de mesures."""
-    debut = maintenant - timedelta(hours=fenetre_h)
-    points = [((m.date_utc - debut).total_seconds() / 3600, m.hauteur_m * 100) for m in mesures if debut <= m.date_utc <= maintenant]
+def _sans_sauts(points: list[tuple[datetime, float]], saut_max_m: float | None) -> list[tuple[datetime, float]]:
+    """Neutralise les marches brusques (capteur recalé) : un écart de plus de saut_max_m en 30 min ou moins est retiré."""
+    if saut_max_m is None or not points:
+        return points
+    corriges, decalage = [points[0]], 0.0
+    for (d0, h0), (d1, h1) in zip(points, points[1:]):
+        if d1 - d0 <= 2 * QUINZE_MIN and abs(h1 - h0) > saut_max_m:
+            decalage -= h1 - h0
+        corriges.append((d1, h1 + decalage))
+    return corriges
+
+
+def tendance_cm_h(
+    mesures: list[Mesure], fenetre_h: float, mesures_min: int, maintenant: datetime, saut_max_m: float | None = None
+) -> float | None:
+    """Pente par moindres carrés (cm/h) sur la fenêtre qui finit à la dernière mesure, ou None si trop peu de mesures."""
+    serie = sorted((m.date_utc, m.hauteur_m) for m in mesures if m.date_utc <= maintenant)
+    if not serie:
+        return None
+    fin = serie[-1][0]
+    debut = fin - timedelta(hours=fenetre_h)
+    serie = _sans_sauts([p for p in serie if p[0] >= debut], saut_max_m)
+    points = [((d - debut).total_seconds() / 3600, h * 100) for d, h in serie]
     if len(points) < max(mesures_min, 2):
         return None
     n = len(points)
@@ -43,8 +63,10 @@ def tendance_cm_h(mesures: list[Mesure], fenetre_h: float, mesures_min: int, mai
 def montee_active(mesures_amont: list[Mesure], etait_active: bool, maintenant: datetime, cfg: Config) -> bool:
     s = cfg.seuils
     valides = mesures_valides(mesures_amont, maintenant, cfg)
+    saut = s.saut_capteur_max_cm / 100
     if etait_active:
-        t = tendance_cm_h(valides, s.montee_fenetre_eteint_h, s.montee_mesures_min, maintenant)
-        return t is not None and t >= s.montee_eteint_cm_h
-    t = tendance_cm_h(valides, s.montee_fenetre_declenche_h, s.montee_mesures_min, maintenant)
+        t = tendance_cm_h(valides, s.montee_fenetre_eteint_h, s.montee_mesures_min, maintenant, saut)
+        # Sans mesure, on ne peut pas dire que la montée est finie : l'avis reste actif.
+        return t is None or t >= s.montee_eteint_cm_h
+    t = tendance_cm_h(valides, s.montee_fenetre_declenche_h, s.montee_mesures_min, maintenant, saut)
     return t is not None and t >= s.montee_declenche_cm_h

@@ -36,10 +36,10 @@ jobs:
         run: |
           python3 -c 'import os,urllib.parse as u;p=os.environ["P"];print("::add-mask::"+u.quote(p,safe=""));print("::add-mask::"+u.quote_plus(p))'
 
-      - name: Installer
+      - name: Installer (une seule fois, pas de téléchargement à chaque passage)
         run: |
           test -x "$HOME/vcc-venv/bin/python" || python3 -m venv "$HOME/vcc-venv"
-          "$HOME/vcc-venv/bin/pip" install -q --upgrade .
+          "$HOME/vcc-venv/bin/python" -c "import httpx" 2>/dev/null || "$HOME/vcc-venv/bin/pip" install -q "httpx>=0.28,<0.29"
 
       - name: Veille
         env:
@@ -48,6 +48,7 @@ jobs:
           VCC_HEALTHCHECK_URL: ${{ secrets.VCC_HEALTHCHECK_URL }}
           TEST_ENVOI: ${{ inputs.test_envoi }}
         run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/src"
           mkdir -p "$HOME/vcc-etat"
           if [ "$TEST_ENVOI" = "true" ]; then
             "$HOME/vcc-venv/bin/python" -m vcc --test-envoi

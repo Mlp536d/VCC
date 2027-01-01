@@ -20,6 +20,7 @@ class TypeMessage(Enum):
     FIN_MONTEE = "fin_montee"
     FIN_ALERTE = "fin_alerte"
     DONNEES_INDISPONIBLES = "donnees_indisponibles"
+    VIGICRUES_INDISPONIBLE = "vigicrues_indisponible"
 
 
 @dataclass(frozen=True)
@@ -52,12 +53,18 @@ def decider(
     # 1. Observations : toujours enregistrées, même sans message.
     obs = replace(etat, montee_active=montee)
     if couleur is not None:
-        obs = replace(obs, derniere_couleur=couleur, derniere_vigicrues_ok_utc=maintenant)
+        obs = replace(obs, derniere_couleur=couleur, derniere_vigicrues_ok_utc=maintenant,
+                      vigicrues_ko_depuis_utc=None, vigicrues_indispo_signalee=False)
+    elif obs.vigicrues_ko_depuis_utc is None:
+        obs = replace(obs, vigicrues_ko_depuis_utc=maintenant)
     if donnees_ok:
         obs = replace(obs, derniere_donnee_ok_utc=maintenant, indispo_signalee=False)
     couleur_eff = couleur if couleur is not None else etat.derniere_couleur
-    vig_ok = obs.derniere_vigicrues_ok_utc
-    vig_indispo = vig_ok is None or maintenant - vig_ok > UNE_HEURE
+    vig_ok, vig_ko = obs.derniere_vigicrues_ok_utc, obs.vigicrues_ko_depuis_utc
+    vig_indispo = couleur is None and (
+        (vig_ok is not None and maintenant - vig_ok > UNE_HEURE)
+        or (vig_ko is not None and maintenant - vig_ko > UNE_HEURE)
+    )
     courant = niveau_courant(couleur_eff, montee)
     annonce = etat.niveau_annonce
 
@@ -106,5 +113,9 @@ def decider(
         if du and (courant is Niveau.ROUGE or not _est_la_nuit(maintenant, cfg)):
             return message(TypeMessage.RAPPEL, obs)
 
-    # 8. Rien à dire.
+    # 8. Vigicrues illisible depuis plus d'1 h : prévenir une fois (sinon une alerte pourrait être manquée).
+    if vig_indispo and not etat.vigicrues_indispo_signalee:
+        return message(TypeMessage.VIGICRUES_INDISPONIBLE, replace(obs, vigicrues_indispo_signalee=True))
+
+    # 9. Rien à dire.
     return sans_message()

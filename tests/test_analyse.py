@@ -78,5 +78,27 @@ def test_montee_reste_active_au_dessus_de_1():
 
 
 def test_montee_sans_donnees():
-    assert montee_active([], True, T, CFG) is False
     assert montee_active([], False, T, CFG) is False
+
+
+def test_deux_valeurs_aberrantes_consecutives_ignorees():
+    s = serie(0, 2, pas_min=10, depart_m=0.80)
+    s[-3] = Mesure(s[-3].station, s[-3].date_utc, 1.80)
+    s[-2] = Mesure(s[-2].station, s[-2].date_utc, 1.80)
+    assert len(mesures_valides(s, T, CFG)) == len(s) - 2
+    assert montee_active(s, False, T, CFG) is False
+
+
+def test_palier_capteur_durable_ne_declenche_pas():
+    s = serie(0, 2, pas_min=10, depart_m=0.80)
+    s = s[:7] + [Mesure(m.station, m.date_utc, m.hauteur_m + 0.60) for m in s[7:]]
+    assert montee_active(s, False, T, CFG) is False
+
+
+def test_montee_reste_active_sans_donnees():
+    assert montee_active([], True, T, CFG) is True
+
+
+def test_montee_detectee_avec_60_min_de_retard_de_publication():
+    s = serie(10, 2, pas_min=10, fin=T - timedelta(minutes=60))
+    assert montee_active(s, False, T, CFG) is True

@@ -105,3 +105,19 @@ def test_aucun_tiret_long(type_, niveau):
 
 def test_heure_en_heure_de_paris():
     assert "Relevé à 14h30" in composer(Decision(TypeMessage.CHANGEMENT, Niveau.JAUNE, False), ctx(), CFG)
+
+
+def test_pic_demain_precise_le_jour():
+    c = ctx(prev=Prevision(3.20, datetime(2027, 1, 16, 17, 0, tzinfo=timezone.utc)))
+    assert "Pic prévu à Pommeuse (Vigicrues) : 3,20 m demain vers 18h" in composer(Decision(TypeMessage.CHANGEMENT, Niveau.ORANGE, False), c, CFG)
+
+
+def test_pic_en_fin_de_prevision():
+    c = ctx(prev=Prevision(3.20, datetime(2027, 1, 15, 17, 0, tzinfo=timezone.utc), fin_horizon=True))
+    assert "Pommeuse (Vigicrues) : au moins 3,20 m vers 18h (fin de prévision)" in composer(Decision(TypeMessage.CHANGEMENT, Niveau.ORANGE, False), c, CFG)
+
+
+def test_message_vigicrues_indisponible():
+    lignes = composer(Decision(TypeMessage.VIGICRUES_INDISPONIBLE, Niveau.VERT, True), ctx(), CFG).splitlines()
+    assert lignes[0] == "⚠️ VIGIE CRUE COULOMMIERS - VIGICRUES INDISPONIBLE"
+    assert lignes[-1] == PIED

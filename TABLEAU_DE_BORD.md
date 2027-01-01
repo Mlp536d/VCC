@@ -13,7 +13,7 @@ Dernière mise à jour : 01/01/2027
 
 ## Où on en est
 
-Robot d'alerte codé et testé (121 tests, branche `vcc-construction`, à fusionner après relecture). Vigicrues ne répond pas depuis GitHub : exécution prévue sur un petit serveur en France (ADR 0006), recherche du VPS en cours. Ensuite : page de tableau de bord sur GitHub Pages.
+Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, à fusionner après relecture). Vigicrues ne répond pas depuis GitHub : exécution prévue sur un petit serveur en France (ADR 0006), recherche du VPS en cours. Ensuite : page de tableau de bord sur GitHub Pages.
 
 ## Phases et plans
 
@@ -26,6 +26,15 @@ Robot d'alerte codé et testé (121 tests, branche `vcc-construction`, à fusion
 | 5. Rodage | 2 semaines en parallèle de Vigicrues, ajustement des seuils | À faire |
 | 6. Tableau de bord | Page GitHub Pages : niveaux en direct (Hub'Eau), météo passée et prévue, humidité des sols (Open-Meteo), vigilance et prévisions Vigicrues (via le serveur), indice de risque indicatif | Validé, à concevoir |
 | V2 (option) | Secours ntfy, publication directe dans le groupe (numéro dédié), Météo-France, Aubetin | Idées |
+
+## Améliorations notées (relecture du 01/01/2027, non bloquantes)
+
+- Écriture de l'état atomique ; état illisible qui ne ferait pas planter le robot.
+- Marge de 2 min sur l'écart de 15 min et les rappels.
+- Pas de « fin d'alerte » ni « montée terminée » la nuit ; pas de fin d'alerte si Vigicrues est injoignable.
+- « Données indisponibles » seulement après 1 h dès le premier lancement.
+- Plage de hauteur plausible sur Hub'Eau ; libellé du tronçon lu dans la config.
+- Runner : envisager un runner éphémère ; vérifier les droits exacts du jeton cron-job.org.
 
 ## Journal des décisions
 

@@ -53,5 +53,6 @@ Appliquer la checklist « Réglages du dépôt GitHub » de [securite.md](securi
 ## 7. Test de bout en bout
 
 - Onglet Actions > veille > Run workflow, case « Envoyer seulement un message de test » cochée : tu dois recevoir « VCC - test » sur WhatsApp.
+- Vérifier que l'exécution de test finit **au vert**. Si le message arrive mais que l'exécution est **rouge**, le robot ne reconnaît pas la réponse de CallMeBot comme un succès : le signaler avant d'aller plus loin (sinon chaque alerte partirait 3 fois).
 - Relancer sans la case : l'exécution doit finir au vert, sans message si Vigicrues est au vert.
 - Vérifier que le journal de l'exécution n'affiche ni ton numéro ni la clé.

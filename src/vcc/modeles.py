@@ -37,3 +37,4 @@ class Mesure:
 class Prevision:
     hauteur_m: float
     date_utc: datetime
+    fin_horizon: bool = False  # le maximum tombe sur le dernier point : la crue monte encore

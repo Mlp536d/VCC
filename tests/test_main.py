@@ -77,9 +77,8 @@ def test_passage_orange_envoie_et_sauve(tmp_path):
 def test_echec_envoi_ne_sauve_pas_etat(tmp_path):
     f, e = Faux(niv=3, callmebot=500), tmp_path / "etat.json"
     sauver(Etat(), e)
-    avant = e.read_text(encoding="utf-8")
     assert lancer(f, e) == 1
-    assert e.read_text(encoding="utf-8") == avant
+    assert charger(e).niveau_annonce == Niveau.VERT and charger(e).echecs_envoi == 1
     assert f.pings == ["https://hc-ping.com/test/fail"]
 
 
@@ -115,3 +114,25 @@ def test_secrets_manquants(tmp_path, monkeypatch):
     f, e = Faux(niv=3), tmp_path / "etat.json"
     assert lancer(f, e) == 1
     assert f.envois == [] and not e.exists()
+
+
+def test_vigicrues_en_panne_depuis_2h_ping_fail_et_message(tmp_path):
+    e = tmp_path / "etat.json"
+    from datetime import timedelta
+    sauver(Etat(derniere_couleur=None, derniere_vigicrues_ok_utc=MAINTENANT - timedelta(hours=2),
+                derniere_donnee_ok_utc=MAINTENANT), e)
+    f = Faux(pannes=("www.vigicrues.gouv.fr",))
+    assert lancer(f, e) == 0
+    assert f.envois and f.envois[0].startswith("⚠️ VIGIE CRUE COULOMMIERS - VIGICRUES INDISPONIBLE")
+    assert f.pings == ["https://hc-ping.com/test/fail"]
+
+
+def test_trois_echecs_d_envoi_puis_l_etat_avance(tmp_path):
+    e = tmp_path / "etat.json"
+    f = Faux(niv=3, callmebot=500)
+    for _ in range(2):
+        assert lancer(f, e) == 1
+        assert charger(e).niveau_annonce == Niveau.VERT
+    assert lancer(f, e) == 1
+    assert charger(e).niveau_annonce == Niveau.ORANGE
+    assert len(f.envois) == 3

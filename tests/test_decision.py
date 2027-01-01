@@ -99,7 +99,8 @@ def test_vigicrues_absente_garde_la_couleur():
     e = annonce(Niveau.JAUNE, derniere_couleur=Couleur.JAUNE)
     e = replace(e, derniere_vigicrues_ok_utc=T0 - timedelta(hours=2))
     d, e2 = decider(e, None, False, True, T0, CFG)
-    assert d.type is None and d.vigicrues_indisponible
+    assert d.type == TypeMessage.VIGICRUES_INDISPONIBLE and d.vigicrues_indisponible
+    assert d.niveau == Niveau.JAUNE
     assert e2.niveau_annonce == Niveau.JAUNE and e2.vert_depuis_utc is None
 
 
@@ -112,3 +113,14 @@ def test_donnees_indisponibles_une_seule_fois():
     assert d.type is None
     _, e3 = decider(e2, Couleur.VERT, False, True, T0 + timedelta(hours=1), CFG)
     assert e3.indispo_signalee is False
+
+
+def test_vigicrues_perdue_au_vert_signalee_une_fois():
+    e = annonce(Niveau.VERT, envoi=T0 - timedelta(hours=5), derniere_couleur=Couleur.VERT)
+    e = replace(e, derniere_vigicrues_ok_utc=T0 - timedelta(hours=1, minutes=1))
+    d, e2 = decider(e, None, False, True, T0, CFG)
+    assert d.type == TypeMessage.VIGICRUES_INDISPONIBLE and e2.vigicrues_indispo_signalee
+    d, _ = decider(e2, None, False, True, T0 + timedelta(hours=3), CFG)
+    assert d.type is None and d.vigicrues_indisponible
+    _, e3 = decider(e2, Couleur.VERT, False, True, T0 + timedelta(hours=4), CFG)
+    assert e3.vigicrues_indispo_signalee is False
