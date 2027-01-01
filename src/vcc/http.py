@@ -15,6 +15,7 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 ESSAIS = 3
 ATTENTES_S = (2, 4)
+attendre = time.sleep  # remplaçable dans les tests
 _COMMENTAIRE = re.compile(r"^\s*<!--.*?-->\s*", re.S)
 
 
@@ -35,8 +36,9 @@ def get_json(
     client: httpx.Client,
     url: str,
     params: dict | None = None,
-    sleep: Callable[[float], None] = time.sleep,
+    sleep: Callable[[float], None] | None = None,
 ) -> dict | list:
+    sleep = sleep or attendre
     exiger_https(url)
     for essai in range(ESSAIS):
         try:
