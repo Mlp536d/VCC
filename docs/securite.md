@@ -31,11 +31,12 @@ GitHub masque automatiquement la valeur exacte d'un secret dans les journaux, ma
 
 ## Réglages du dépôt GitHub (checklist)
 
-- [ ] Environnement `production` créé, limité à la branche `main`, contenant les secrets `VCC_CALLMEBOT_PHONE`, `VCC_CALLMEBOT_APIKEY`, `VCC_HEALTHCHECK_URL`
+- [x] Environnement `production` créé, limité à la branche `main` (01/01/2027)
+- [ ] Secrets de l'environnement `production` : `VCC_CALLMEBOT_PHONE`, `VCC_CALLMEBOT_APIKEY`, `VCC_HEALTHCHECK_URL` (noms exacts attendus par le code) ; le job d'envoi déclare `environment: production`
 - [ ] Settings > Actions > General : « Workflow permissions » = lecture seule par défaut ; approbation requise pour les workflows venant de forks (« Require approval for all external contributors »)
-- [ ] Protection de la branche `main` : pas de push forcé, pas de suppression
-- [ ] Secret scanning et push protection activés (gratuits pour un dépôt public)
-- [ ] Dependabot (alertes et mises à jour de sécurité) activé
+- [x] Ruleset « Protection main » actif : suppression bloquée, force push bloqué, historique linéaire (vérifié par l'API le 01/01/2027)
+- [x] Secret scanning et push protection activés (vérifié par l'API le 01/01/2027)
+- [x] Dependabot : mises à jour de sécurité activées (vérifié par l'API), mises à jour de versions par `.github/dependabot.yml`
 - [ ] Dans les workflows : `permissions:` minimales (`contents: read`, `contents: write` seulement pour le job qui écrit l'état sur la branche `etat`), actions épinglées par hash
 
 ## RGPD
