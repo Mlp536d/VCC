@@ -43,5 +43,5 @@ Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, �
 - 01/01/2027 : envoi sur le WhatsApp perso via CallMeBot, transfert manuel au groupe ; ntfy reporté en V2 (ADR 0002).
 - 01/01/2027 : GitHub Actions + déclencheur externe cron-job.org, dépôt public (ADR 0003).
 - 01/01/2027 : Vigicrues injoignable depuis GitHub ; exécution sur un serveur en France (ADR 0006) ; tronçon IF16 et adresses Vigicrues vérifiées (ADR 0005).
-- 01/01/2027 : page de tableau de bord GitHub Pages validée ; version locale Windows livrée dans C:\Dev\VCC.
+- 01/01/2027 : page de tableau de bord GitHub Pages validée ; version locale Windows livrée dans C:\Dev\VCC (corrigée : fuseaux horaires Windows, redirections Vigicrues).
 - 01/01/2027 : déclenchement B = vigilance Vigicrues + avis de montée à Meilleray ; prévision de pic Vigicrues ajoutée aux messages.

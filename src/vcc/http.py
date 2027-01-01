@@ -10,6 +10,7 @@ from typing import Callable
 
 import httpx
 
+log = logging.getLogger(__name__)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)
 
@@ -40,13 +41,38 @@ def get_json(
 ) -> dict | list:
     sleep = sleep or attendre
     exiger_https(url)
+    hote, cause = httpx.URL(url).host, "inconnue"
     for essai in range(ESSAIS):
         try:
-            r = client.get(url, params=params)
+            r = _get_https(client, url, params)
             if r.status_code in (200, 206):
                 return json.loads(_COMMENTAIRE.sub("", r.text, count=1))
-        except (httpx.HTTPError, ValueError):
-            pass
+            cause = f"HTTP {r.status_code}"
+        except _RedirectionRefusee:
+            cause = "redirection hors https refusée"
+            break
+        except httpx.HTTPError as e:
+            cause = type(e).__name__
+        except ValueError:
+            cause = "réponse non JSON"
         if essai < ESSAIS - 1:
             sleep(ATTENTES_S[essai])
-    raise SourceIndisponible(httpx.URL(url).host)
+    log.warning("%s injoignable (%s)", hote, cause)
+    raise SourceIndisponible(hote)
+
+
+class _RedirectionRefusee(Exception):
+    pass
+
+
+def _get_https(client: httpx.Client, url: str, params: dict | None) -> httpx.Response:
+    """GET qui suit jusqu'à 5 redirections, seulement vers du https."""
+    r = client.get(url, params=params)
+    for _ in range(5):
+        if not r.is_redirect or r.next_request is None:
+            return r
+        suivante = r.next_request.url
+        if suivante.scheme != "https":
+            raise _RedirectionRefusee()
+        r = client.get(suivante)
+    return r

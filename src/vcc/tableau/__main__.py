@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import threading
 import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     cache = Cache(lambda: collecter(client, cfg, datetime.now(timezone.utc)), ttl_s=cfg.tableau.rafraichir_min * 60)
     port = args.port or cfg.tableau.port
     serveur = creer_serveur(STATIC, cache, port)
+    threading.Thread(target=cache.lire, daemon=True).start()  # première collecte tout de suite
     url = f"http://127.0.0.1:{port}/"
     print(f"Vigie Crue Coulommiers : {url}  (Ctrl+C pour arrêter)")
     if not args.sans_navigateur:

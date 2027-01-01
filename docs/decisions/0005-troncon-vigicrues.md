@@ -3,7 +3,7 @@
 - Statut : accepté (01/01/2027), accessibilité depuis GitHub Actions non résolue.
 - Tronçon : **IF16 « Grand Morin aval »**, relevé par Mathias le 01/01/2027 depuis un navigateur en France.
 - Endpoints (publics, sans clé) :
-  - couleur des tronçons : `https://www.vigicrues.gouv.fr/services/1/InfoVigiCru.geojson` (environ 1 Mo), filtrer `properties.CdEntCru = IF16`, champ `NivInfViCr` (1 vert, 2 jaune, 3 orange, 4 rouge) ; l'ancienne adresse `vigicrues.geojson` et les champs `CdEntVigiCru` / `NivSituVigiCruEnt` renvoient une erreur 404 (vérifié le 01/01/2027) ;
+  - couleur des tronçons : `https://www.vigicrues.gouv.fr/services/InfoVigiCru.geojson` (environ 1 Mo ; `/services/1/InfoVigiCru.geojson` y redirige, et `station.json/` redirige vers `station.json/index.php` : le client suit les redirections https, vérifié le 01/01/2027), filtrer `properties.CdEntCru = IF16`, champ `NivInfViCr` (1 vert, 2 jaune, 3 orange, 4 rouge) ; l'ancienne adresse `vigicrues.geojson` et les champs `CdEntVigiCru` / `NivSituVigiCruEnt` renvoient une erreur 404 (vérifié le 01/01/2027) ;
   - fiche station (crues de référence) : `https://www.vigicrues.gouv.fr/services/station.json/?CdStationHydro=F655000101` ;
   - prévisions (publiées seulement en vigilance) : `https://www.vigicrues.gouv.fr/services/previsions.json/?CdStationHydro=F655000101&FormatDate=iso`, liste `Simul.Prevs` de `{DtPrev, ResMinPrev, ResMoyPrev, ResMaxPrev}` en m : la valeur basse a 9 chances sur 10 d'être dépassée, la centrale 5 sur 10, la haute 1 sur 10 (texte officiel `CommentSimul`) ;
   - composition du tronçon : `https://www.vigicrues.gouv.fr/services/v1.1/TronEntVigiCru.json/?CdEntVigiCru=IF16&TypEntVigiCru=8` (stations Meilleray, Pommeuse, Pommeuse [Le Poncet], Couilly-Pont-aux-Dames).

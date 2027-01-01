@@ -41,7 +41,10 @@ def creer_serveur(dossier_static: Path, cache: Cache, port: int) -> ThreadingHTT
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
-            self.wfile.write(corps)
+            try:
+                self.wfile.write(corps)
+            except ConnectionError:
+                log.debug("le navigateur a fermé la connexion avant la réponse")
 
         def do_GET(self):  # noqa: N802
             chemin = self.path.split("?", 1)[0]

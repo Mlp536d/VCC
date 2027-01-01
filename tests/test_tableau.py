@@ -146,3 +146,36 @@ def test_fuseaux_horaires_sans_base_systeme(tmp_path):
     r = subprocess.run([sys.executable, "-c", "import vcc.sources.meteo, vcc.decision, vcc.messages"],
                        env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-300:]
+
+
+class Compteur(Faux):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.vigicrues = 0
+
+    def __call__(self, req):
+        if req.url.host == "www.vigicrues.gouv.fr":
+            self.vigicrues += 1
+        return super().__call__(req)
+
+
+def test_vigicrues_en_panne_n_est_essaye_qu_une_fois_par_collecte():
+    f = Compteur(pannes=("www.vigicrues.gouv.fr",))
+    with httpx.Client(transport=httpx.MockTransport(f)) as c:
+        collecter(c, CFG, MAINTENANT)
+    assert f.vigicrues <= 3  # un seul appel (3 essais), puis les autres appels Vigicrues sont sautés
+
+
+def test_derniere_mesure_affichee_meme_ancienne():
+    class Vieux(Faux):
+        def __call__(self, req):
+            r = super().__call__(req)
+            if req.url.host == "hubeau.eaufrance.fr" and req.url.params["code_entite"] == "F657000201":
+                d = r.json()
+                for o in d["data"]:
+                    o["date_obs"] = (datetime.fromisoformat(o["date_obs"].replace("Z", "+00:00")) - timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:00Z")
+                return httpx.Response(206, json=d)
+            return r
+    with httpx.Client(transport=httpx.MockTransport(Vieux())) as c:
+        aub = collecter(c, CFG, MAINTENANT)["stations"][2]
+    assert aub["dernier"] is not None and aub["ancienne"] is True

@@ -40,6 +40,8 @@ def collecter(client: httpx.Client, cfg: Config, maintenant: datetime) -> dict:
     erreurs: list[str] = []
 
     def essayer(f, defaut, nom):
+        if nom in erreurs and nom in ("Vigicrues", "Météo"):
+            return defaut  # déjà en panne pendant cette collecte : inutile de réessayer
         try:
             return f()
         except Exception as e:  # une source en panne ne bloque pas le tableau
@@ -60,11 +62,13 @@ def collecter(client: httpx.Client, cfg: Config, maintenant: datetime) -> dict:
             if h:
                 break
         q = essayer(lambda: lire_serie(client, code, "Q", maintenant, jours=1), [], "Hub'Eau")
-        valides = mesures_valides(h, maintenant, cfg)
+        valides = mesures_valides(h, h[-1].date_utc, cfg) if h else []  # sans limite d'âge : pour l'affichage
+        ancienne = bool(valides) and maintenant - valides[-1].date_utc > timedelta(minutes=cfg.seuils.donnee_trop_ancienne_min)
         series[nom] = h
         stations.append({
             "code": code, "nom": nom, "role": role, "serie": _horaire(h),
             "dernier": [valides[-1].date_utc.isoformat(), valides[-1].hauteur_m] if valides else None,
+            "ancienne": ancienne,
             "h24": _il_y_a_24h(h), "debit": q[-1].hauteur_m if q else None,
             "crues": essayer(lambda: lire_crues(client, codes[0]), [], "Vigicrues"),
         })

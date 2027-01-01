@@ -170,7 +170,7 @@ function chiffres() {
     return `<div class="carte"><div class="mute">${esc(s.nom)} <span class="small">(${esc(s.role)})</span></div>
      <div class="n">${fr(h)} m</div>
      <div class="${cl}" style="font-weight:600">${d == null ? "évolution inconnue" : (d >= 0 ? "+" : "") + fr(d) + " m en 24 h"}</div>
-     <div class="small mute">${bas != null ? fr(bas - h) + " m sous la plus basse crue de référence" : ""}${s.debit != null ? " · débit " + fr(s.debit, s.debit < 1 ? 2 : 1) + " m³/s" : ""} · mesure de ${paris(s.dernier[0], {hour:"2-digit", minute:"2-digit"})}</div></div>`;
+     <div class="small mute">${bas != null ? fr(bas - h) + " m sous la plus basse crue de référence" : ""}${s.debit != null ? " · débit " + fr(s.debit, s.debit < 1 ? 2 : 1) + " m³/s" : ""} · mesure de ${paris(s.dernier[0], {hour:"2-digit", minute:"2-digit"})}${s.ancienne ? " (ancienne : la station publie avec du retard)" : ""}</div></div>`;
   }).join("");
 }
 

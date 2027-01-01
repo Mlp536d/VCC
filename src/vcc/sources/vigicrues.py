@@ -10,7 +10,7 @@ from vcc.config import Config
 from vcc.http import get_json
 from vcc.modeles import Couleur, Prevision
 
-URL_VIGILANCE = "https://www.vigicrues.gouv.fr/services/1/InfoVigiCru.geojson"
+URL_VIGILANCE = "https://www.vigicrues.gouv.fr/services/InfoVigiCru.geojson"
 URL_PREVISIONS = "https://www.vigicrues.gouv.fr/services/previsions.json/"
 
 
