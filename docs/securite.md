@@ -12,6 +12,7 @@
 | Lien d'invitation du groupe WhatsApp | Entrée d'inconnus dans le groupe | Jamais dans le dépôt ; approbation des nouveaux membres par l'admin (déjà activée) ; réinitialiser le lien s'il a circulé |
 | Intégrité des alertes | Donnée aberrante (capteur en panne) déclenchant une fausse alerte | Contrôles de cohérence (saut anormal en 15 min ignoré, donnée trop ancienne ignorée), croisement avec Vigicrues |
 | Chaîne d'approvisionnement | Dépendance ou action GitHub piégée | Très peu de dépendances, versions épinglées, actions GitHub épinglées par hash de commit, `pip-audit` en CI, Dependabot |
+| Runner auto-hébergé + dépôt public | Pull request malveillante qui ferait exécuter du code sur le serveur | Approbation obligatoire des contributeurs externes, `veille.yml` sans déclencheur push/PR, utilisateur sans droits, aucune écriture vers le dépôt |
 | Dépôt public | Pull request malveillante qui tente de lire les secrets | Les workflows lancés par une pull request venant d'un fork ne reçoivent pas les secrets ; jamais de déclencheur `pull_request_target` ; secrets limités à la branche `main` via l'environnement |
 
 ### Impact réel d'une fuite de la clé CallMeBot
@@ -37,7 +38,8 @@ GitHub masque automatiquement la valeur exacte d'un secret dans les journaux, ma
 - [x] Ruleset « Protection main » actif : suppression bloquée, force push bloqué, historique linéaire (vérifié par l'API le 01/01/2027)
 - [x] Secret scanning et push protection activés (vérifié par l'API le 01/01/2027)
 - [x] Dependabot : mises à jour de sécurité activées (vérifié par l'API), mises à jour de versions par `.github/dependabot.yml`
-- [ ] Dans les workflows : `permissions:` minimales (`contents: read`, `contents: write` seulement pour le job qui écrit l'état sur la branche `etat`), actions épinglées par hash
+- [x] Workflows : `permissions: contents: read` partout, actions épinglées par hash, `persist-credentials: false`, variantes encodées du numéro masquées dans les journaux
+- [ ] Runner auto-hébergé en France : utilisateur dédié sans sudo, `veille.yml` jamais déclenché par push ou pull request (ADR 0006) ; ne jamais approuver une pull request extérieure qui touche `.github/workflows/`
 
 ## RGPD
 

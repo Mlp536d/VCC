@@ -1,0 +1,56 @@
+name: veille
+
+# Lancé toutes les 15 min par cron-job.org (workflow_dispatch).
+# Jamais sur push ni pull_request : ce job tourne sur le serveur en France (runner auto-hébergé).
+on:
+  workflow_dispatch:
+    inputs:
+      test_envoi:
+        description: "Envoyer seulement un message de test"
+        type: boolean
+        default: false
+  # Filet de sécurité, à activer une fois le runner en France installé :
+  # schedule:
+  #   - cron: "7,22,37,52 * * * *"
+
+concurrency:
+  group: veille
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  veille:
+    runs-on: [self-hosted, linux, vcc-france]
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Masquer les formes encodées du numéro
+        env:
+          P: ${{ secrets.VCC_CALLMEBOT_PHONE }}
+        run: |
+          python3 -c 'import os,urllib.parse as u;p=os.environ["P"];print("::add-mask::"+u.quote(p,safe=""));print("::add-mask::"+u.quote_plus(p))'
+
+      - name: Installer
+        run: |
+          test -x "$HOME/vcc-venv/bin/python" || python3 -m venv "$HOME/vcc-venv"
+          "$HOME/vcc-venv/bin/pip" install -q --upgrade .
+
+      - name: Veille
+        env:
+          VCC_CALLMEBOT_PHONE: ${{ secrets.VCC_CALLMEBOT_PHONE }}
+          VCC_CALLMEBOT_APIKEY: ${{ secrets.VCC_CALLMEBOT_APIKEY }}
+          VCC_HEALTHCHECK_URL: ${{ secrets.VCC_HEALTHCHECK_URL }}
+          TEST_ENVOI: ${{ inputs.test_envoi }}
+        run: |
+          mkdir -p "$HOME/vcc-etat"
+          if [ "$TEST_ENVOI" = "true" ]; then
+            "$HOME/vcc-venv/bin/python" -m vcc --test-envoi
+          else
+            "$HOME/vcc-venv/bin/python" -m vcc --etat "$HOME/vcc-etat/etat.json"
+          fi

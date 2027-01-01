@@ -6,7 +6,7 @@ Alerte automatique de risque de crue du Grand Morin à Coulommiers (77120), envo
 
 ## Comment ça marche
 
-1. Toutes les 15 minutes, un workflow GitHub Actions lit :
+1. Toutes les 15 minutes, un workflow GitHub Actions, exécuté sur un petit serveur en France, lit :
    - les hauteurs d'eau du Grand Morin à **Meilleray** (amont) et **Pommeuse** (aval) via [Hub'Eau](https://hubeau.eaufrance.fr/page/api-hydrometrie) ;
    - la vigilance officielle du tronçon **Grand Morin aval** via Vigicrues.
 2. Il calcule un niveau : Vert, Pré-alerte, Jaune, Orange, Rouge.
@@ -17,9 +17,20 @@ Sources de données : Hub'Eau / Vigicrues (licence ouverte Etalab). Voir aussi l
 
 ## Installation
 
-Statut : cadrage validé, code à venir. Voir [docs/cadrage.md](docs/cadrage.md), [docs/mise-en-service.md](docs/mise-en-service.md) et [TABLEAU_DE_BORD.md](TABLEAU_DE_BORD.md).
+Statut : code prêt et testé (121 tests) ; en attente du serveur en France pour la mise en service. Voir [docs/cadrage.md](docs/cadrage.md), [docs/mise-en-service.md](docs/mise-en-service.md) et [TABLEAU_DE_BORD.md](TABLEAU_DE_BORD.md).
 
 Secrets GitHub Actions attendus (jamais dans le code) : voir [.env.example](.env.example) et [docs/securite.md](docs/securite.md).
+
+## Développement
+
+```
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m vcc --dry-run   # lit les sources, affiche le message éventuel, n'envoie rien
+```
+
+Vigicrues ne répond que depuis la France : ailleurs, le robot continue avec Hub'Eau et le signale.
 
 ## Licence
 
