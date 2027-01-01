@@ -47,7 +47,7 @@ footer a{color:var(--eau2)}
   <h1 id="titre">Chargement des données…</h1>
   <div class="pills">
    <span class="pill" id="p-vigi"><span class="dot"></span><span>Vigicrues : …</span></span>
-   <span class="pill" id="p-vcc" hidden><span class="dot" style="background:var(--eau2)"></span>Avis de montée VCC (non officiel)</span>
+   <span class="pill" id="p-vcc" hidden><span class="dot"></span>Avis de montée VCC (non officiel)</span>
    <span class="pill mute" id="p-maj">…</span>
    <button id="rafraichir" type="button">Rafraîchir</button>
   </div>
@@ -138,6 +138,9 @@ function entete() {
   pv.querySelector(".dot").style.background = v ? COUL[v] : "var(--mute)";
   pv.lastElementChild.textContent = v ? `Vigicrues Grand Morin aval : ${MOT[v]}` : "Vigicrues : indisponible";
   $("p-vcc").hidden = !D.montee || (v && v !== "VERT");
+  /* Pastille de l'avis de montée : couleur du niveau atteint à Meilleray, là où la montée est mesurée */
+  const etatMei = mei.dernier ? etatJauge(mei.dernier[1], plusBasse(mei)) : null;
+  $("p-vcc").querySelector(".dot").style.background = etatMei ? COUL[etatMei] : "var(--eau2)";
   $("p-maj").textContent = "Données de " + paris(D.genere_utc, {hour:"2-digit", minute:"2-digit", day:"numeric", month:"long"});
   const a = $("alerte");
   a.style.display = D.erreurs.length ? "block" : "none";
@@ -154,7 +157,8 @@ function riviere() {
   txt(svg, {x: W*0.78, y: H - 4, fill:"var(--mute)", "font-size":12, "text-anchor":"end"}, "Aubetin");
   /* Épingle de localisation : la pointe touche la rivière à Coulommiers */
   const xc = W * 0.31, yc = y0 + 2, pin = el("g", {transform:`translate(${xc} ${yc})`}, svg);
-  el("path", {d:"M0 0 C-5 -9 -15 -17 -15 -29 A15 15 0 1 1 15 -29 C15 -17 5 -9 0 0 Z", fill:"#fff"}, pin);
+  /* Épingle blanche avec un trou transparent (règle evenodd : le cercle intérieur est évidé) */
+  el("path", {d:"M0 0 C-5 -9 -15 -17 -15 -29 A15 15 0 1 1 15 -29 C15 -17 5 -9 0 0 Z M-6 -29 A6 6 0 1 0 6 -29 A6 6 0 1 0 -6 -29 Z", fill:"#fff", "fill-rule":"evenodd"}, pin);
   txt(svg, {x: xc, y: yc - 52, fill:"var(--ink)", "font-size":16, "font-weight":800, "text-anchor":"middle", "font-family":"Red Hat Display, sans-serif"}, "Coulommiers");
   txt(svg, {x: W - 8, y: y0 + 34, fill:"var(--mute)", "font-size":12, "text-anchor":"end"}, "sens du courant →");
   D.stations.forEach((s, i) => {
