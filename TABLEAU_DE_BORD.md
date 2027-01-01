@@ -6,7 +6,7 @@ Dernière mise à jour : 01/01/2027
 
 - [ ] Activer CallMeBot sur ton WhatsApp et ranger la clé dans KeePassXC ([mise-en-service.md](docs/mise-en-service.md), étape 1). Ne pas la coller dans le chat.
 - [ ] Vérifier la 2FA de ton compte GitHub (passkey ou TOTP, pas de SMS).
-- [ ] Appliquer les réglages de sécurité du dépôt ([securite.md](docs/securite.md), checklist).
+- [ ] Appliquer les réglages de sécurité du dépôt dans l'interface GitHub ([securite.md](docs/securite.md), checklist ; Dependabot déjà configuré par fichier).
 - [ ] Créer les comptes gratuits healthchecks.io et cron-job.org (avec 2FA).
 - [ ] Décider des messages éphémères (24 h) dans le groupe WhatsApp.
 
