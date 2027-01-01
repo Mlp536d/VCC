@@ -20,6 +20,7 @@ jobs:
       - name: Installer
         run: |
           python3 -m venv .venv
+          .venv/bin/pip install -q --upgrade pip
           .venv/bin/pip install -q -e ".[dev]"
       - name: Tests
         run: .venv/bin/python -m pytest -q
