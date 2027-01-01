@@ -1,0 +1,21 @@
+# Configuration VCC. Aucun secret ici.
+
+[stations]
+# Référentiel Hub'Eau Hydrométrie v2
+reference = "F655000101"   # Le Grand Morin à Pommeuse (aval de Coulommiers)
+secours = "F655000102"     # Le Grand Morin à Pommeuse - rive droite provisoire
+amont = "F652000101"       # Le Grand Morin à Meilleray (anticipation)
+
+[vigicrues]
+troncon_libelle = "Grand Morin aval"
+troncon_code = "A_DETERMINER"   # point ouvert n°1 du cadrage
+
+[seuils]
+# À calibrer sur l'historique (crues de février et octobre 2024) avant mise en service.
+pre_alerte_montee_amont_cm_h = "A_CALIBRER"
+fin_alerte_hysteresis_cm = "A_CALIBRER"
+donnee_trop_ancienne_min = 90
+
+[envoi]
+intervalle_rappel_h = 3
+fuseau = "Europe/Paris"
