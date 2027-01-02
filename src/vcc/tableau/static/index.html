@@ -46,8 +46,6 @@ footer a{color:var(--eau2)}
  <div class="w">
   <h1 id="titre">Chargement des données…</h1>
   <div class="pills">
-   <span class="pill" id="p-vigi"><span class="dot"></span><span>Vigicrues : …</span></span>
-   <span class="pill" id="p-vcc" hidden><span class="dot"></span>Avis de montée VCC (non officiel)</span>
    <span class="pill mute" id="p-maj">…</span>
    <button id="rafraichir" type="button">Rafraîchir</button>
   </div>
@@ -134,13 +132,6 @@ function entete() {
     v && v !== "VERT" ? `Vigilance ${MOT[v]} sur le Grand Morin` :
     D.montee ? (loin ? "Le Grand Morin monte à Meilleray, loin des niveaux de crue" : "Le Grand Morin monte à Meilleray") :
     "Le Grand Morin est calme autour de Coulommiers";
-  const pv = $("p-vigi");
-  pv.querySelector(".dot").style.background = v ? COUL[v] : "var(--mute)";
-  pv.lastElementChild.textContent = v ? `Vigicrues Grand Morin aval : ${MOT[v]}` : "Vigicrues : indisponible";
-  $("p-vcc").hidden = !D.montee || (v && v !== "VERT");
-  /* Pastille de l'avis de montée : couleur du niveau atteint à Meilleray, là où la montée est mesurée */
-  const etatMei = mei.dernier ? etatJauge(mei.dernier[1], plusBasse(mei)) : null;
-  $("p-vcc").querySelector(".dot").style.background = etatMei ? COUL[etatMei] : "var(--eau2)";
   $("p-maj").textContent = "Données de " + paris(D.genere_utc, {hour:"2-digit", minute:"2-digit", day:"numeric", month:"long"});
   const a = $("alerte");
   a.style.display = D.erreurs.length ? "block" : "none";
