@@ -1,0 +1,14 @@
+[Unit]
+Description=VCC - mise a jour automatique du tableau de bord depuis GitHub (main, CI verte)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vcc-maj
+StateDirectory=vcc-maj
+Environment=VCC_ETAT=/var/lib/vcc-maj
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+ProtectHome=yes
+PrivateTmp=yes

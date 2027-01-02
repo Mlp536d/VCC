@@ -1,0 +1,10 @@
+[Unit]
+Description=VCC - verification des mises a jour toutes les 10 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

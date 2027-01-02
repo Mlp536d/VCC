@@ -45,3 +45,5 @@ Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, �
 - 01/01/2027 : Vigicrues injoignable depuis GitHub ; exécution sur un serveur en France (ADR 0006) ; tronçon IF16 et adresses Vigicrues vérifiées (ADR 0005).
 - 01/01/2027 : page de tableau de bord GitHub Pages validée ; version locale Windows livrée dans C:\Dev\VCC (corrigée : fuseaux horaires Windows, redirections Vigicrues).
 - 01/01/2027 : déclenchement B = vigilance Vigicrues + avis de montée à Meilleray ; prévision de pic Vigicrues ajoutée aux messages.
+
+- [ ] Sur le VPS, activer la mise à jour automatique du tableau de bord : `bash /opt/vcc-tableau/VCC/deploy/vps/installer-maj-auto.sh` (après fusion de la branche `maj-auto-vps`, voir ADR 0007)
