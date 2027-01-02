@@ -4,6 +4,7 @@ Dernière mise à jour : 01/01/2027
 
 ## À faire par toi (Mathias)
 
+- [ ] Sur le VPS, activer la mise à jour automatique du tableau de bord : `bash /opt/vcc-tableau/VCC/deploy/vps/installer-maj-auto.sh` (après fusion de la branche `maj-auto-vps`, voir ADR 0007)
 - [ ] Activer CallMeBot sur ton WhatsApp et ranger la clé dans KeePassXC ([mise-en-service.md](docs/mise-en-service.md), étape 1). Ne pas la coller dans le chat.
 - [ ] Vérifier la 2FA de ton compte GitHub (passkey ou TOTP, pas de SMS).
 - [ ] Ajouter les secrets dans l'environnement `production` avec ces noms exacts : `VCC_CALLMEBOT_PHONE`, `VCC_CALLMEBOT_APIKEY` (et plus tard `VCC_HEALTHCHECK_URL`).
@@ -37,6 +38,7 @@ Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, �
 - Runner : envisager un runner éphémère ; vérifier les droits exacts du jeton cron-job.org.
 
 ## Journal des décisions
+- 2027-01-02 : ADR 0007, le VPS tire les mises à jour du tableau de bord (main + CI verte, retour arrière).
 
 - 01/01/2027 : cadrage validé.
 - 01/01/2027 : sources Hub'Eau + Vigicrues (ADR 0001).
@@ -45,5 +47,3 @@ Robot d'alerte codé, relu et corrigé (144 tests, branche `vcc-construction`, �
 - 01/01/2027 : Vigicrues injoignable depuis GitHub ; exécution sur un serveur en France (ADR 0006) ; tronçon IF16 et adresses Vigicrues vérifiées (ADR 0005).
 - 01/01/2027 : page de tableau de bord GitHub Pages validée ; version locale Windows livrée dans C:\Dev\VCC (corrigée : fuseaux horaires Windows, redirections Vigicrues).
 - 01/01/2027 : déclenchement B = vigilance Vigicrues + avis de montée à Meilleray ; prévision de pic Vigicrues ajoutée aux messages.
-
-- [ ] Sur le VPS, activer la mise à jour automatique du tableau de bord : `bash /opt/vcc-tableau/VCC/deploy/vps/installer-maj-auto.sh` (après fusion de la branche `maj-auto-vps`, voir ADR 0007)
